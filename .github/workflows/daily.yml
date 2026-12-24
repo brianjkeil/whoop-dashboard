@@ -1,0 +1,46 @@
+name: Daily WHOOP update
+on:
+  schedule:
+    - cron: '5 11 * * *'   # 7:05 AM Eastern during daylight time
+    - cron: '5 12 * * *'   # 7:05 AM Eastern during standard time
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: whoop-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only run at 7 AM Eastern (scheduled runs)
+        id: gate
+        run: |
+          H=$(TZ=America/New_York date +%H)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$H" != "07" ]; then echo "go=false" >> "$GITHUB_OUTPUT"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.go == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'true'
+        with: { node-version: 20 }
+      - name: Pull WHOOP data
+        if: steps.gate.outputs.go == 'true'
+        env:
+          WHOOP_CLIENT_ID: ${{ secrets.WHOOP_CLIENT_ID }}
+          WHOOP_CLIENT_SECRET: ${{ secrets.WHOOP_CLIENT_SECRET }}
+          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+        run: node data/Tools/sync_whoop.mjs
+      - name: Build insights and pages
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          python3 data/Tools/update_insights.py || echo "insights step failed; keeping previous block"
+          node data/Tools/refresh_pages.mjs
+          cp whoop-dashboard.html index.html
+      - name: Save results (always saves the rotated WHOOP token)
+        if: always() && steps.gate.outputs.go == 'true'
+        run: |
+          git config user.name "whoop-bot"; git config user.email "whoop-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Daily WHOOP update $(TZ=America/New_York date +%F)"
+          git pull --rebase -q || true
+          git push

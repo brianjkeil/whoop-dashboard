@@ -1,0 +1,27 @@
+name: One-time WHOOP authorization
+on:
+  workflow_dispatch:
+    inputs:
+      auth_code:
+        description: 'The code= value from the WHOOP redirect address'
+        required: true
+permissions:
+  contents: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Exchange code for token
+        env:
+          WHOOP_CLIENT_ID: ${{ secrets.WHOOP_CLIENT_ID }}
+          WHOOP_CLIENT_SECRET: ${{ secrets.WHOOP_CLIENT_SECRET }}
+          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+          AUTH_CODE: ${{ inputs.auth_code }}
+        run: node data/Tools/bootstrap_token.mjs
+      - name: Save encrypted token
+        run: |
+          git config user.name "whoop-bot"; git config user.email "whoop-bot@users.noreply.github.com"
+          git add data/token.enc; git commit -m "Store encrypted WHOOP token"; git push

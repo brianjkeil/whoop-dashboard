@@ -1,0 +1,7 @@
+{
+  "_note": "Targets used by Tools/update_insights.py. Edit these numbers to change what the daily insights measure against. Sleep debt: stay BELOW this many minutes.",
+  "sleep_consistency_min_pct": 90,
+  "sleep_debt_max_min": 30,
+  "strength_weekly_min": 180,
+  "strength_weekly_sessions": 3
+}

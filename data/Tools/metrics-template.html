@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WHOOP Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root{--navy:#0f2742;--teal:#2bb3a3;--coral:#e8765a;--gold:#e0a32e;--bg:#faf7f0;--card:#fff;--ink:#16202c;--mute:#5d6b7a;--line:#e7e0d4;--green:#16a34a;--red:#dc2626;--yellow:#e0a32e;--zg:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px}
+h1{font-family:Georgia,serif;color:var(--navy);font-size:28px;font-weight:600;margin:0}h1 small{font-size:20px;color:var(--mute);font-weight:500}
+h2{font-family:Georgia,serif;color:var(--navy);font-size:28px;font-weight:600;margin:34px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+select{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1000px){.row4{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}.row3{grid-template-columns:1fr}}
+#zones{grid-template-columns:repeat(3,1fr)!important;gap:10px}
+@media(max-width:1000px){.zone .chd{font-size:15px;height:54px;padding:0 10px;gap:6px}.zone .chd span:last-child{font-size:12px}.zr{padding:12px 12px 4px}.zr .t{font-size:13px}.zr .t b{font-size:17px}.zl{font-size:11px}.zr .t b{white-space:nowrap}.zr .t{flex-wrap:wrap;gap:0 6px}.zone .chd{flex-wrap:wrap;height:auto;min-height:54px;padding-top:6px;padding-bottom:6px}.empty{font-size:14px;padding:28px 10px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.chd{display:flex;align-items:center;gap:10px;padding:0 18px;height:58px;font-weight:600;letter-spacing:.2px;color:#fff}
+.chd svg{width:22px;height:22px;flex:none}
+.cbd{padding:16px 18px;min-height:96px}
+.wait{color:var(--mute);font-size:19px}.wait small{display:block;font-size:14px;margin-top:2px}
+.big{font-size:32px;font-weight:600}.big small{font-size:15px;color:var(--mute);font-weight:500}
+.rb{position:relative;height:8px;border-radius:4px;background:#eee;margin:12px 0 4px}.rb i{position:absolute;top:0;height:8px;border-radius:4px;background:#bfe9e3}.rb b{position:absolute;top:-4px;width:6px;height:16px;border-radius:3px;background:#111;transform:translateX(-3px)}
+.rl{display:flex;justify-content:space-between;color:var(--mute);font-size:12px}
+.last{font-size:12px;color:var(--mute);margin-top:6px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:1fr 100px;align-items:center;height:104px;position:relative;overflow:hidden}
+.tile .lbl{position:absolute;left:12px;top:8px;font-size:17px;color:#3a2fb8;font-weight:500;z-index:2;text-shadow:0 0 4px #fff,0 0 4px #fff}
+.tile svg{width:calc(100% - 22px);height:66px;margin:22px 10px 8px 12px;display:block}
+.tile .r{text-align:right;padding-right:12px}
+.tile .v{font-size:19px;font-weight:500;white-space:nowrap}
+.pill{display:inline-block;margin-top:6px;border-radius:6px;padding:2px 9px;font-size:14px;font-weight:500;white-space:nowrap}
+.pill.g{background:#dcf7ea;color:#187a54}.pill.b{background:#fde3e7;color:#c0344d}.pill.n{background:#eeeef1;color:#55555f}
+.zone .chd{height:70px;justify-content:space-between;font-size:24px}.zone .chd span:last-child{font-size:17px;font-weight:500}
+.zr{padding:16px 24px 8px}.zr .t{display:flex;justify-content:space-between;font-size:18px;margin-top:6px}.zr .t b{font-size:25px;font-weight:600}
+.zb{position:relative;height:10px;background:#f0f0f2;border-radius:5px;margin:10px 0 4px}.zb i{position:absolute;top:0;height:10px;border-radius:5px}.zb u{position:absolute;top:-4px;width:6px;height:18px;border-radius:3px;transform:translateX(-3px)}
+.zl{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-bottom:18px}
+.empty{padding:50px 20px;text-align:center;color:var(--mute);font-size:19px}
+.cons svg{width:100%;height:auto;display:block}
+.cons .chd svg{width:22px;height:22px;flex:none}
+.foot{color:var(--mute);font-size:12px;margin:26px 0 8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.seg button{border:0;background:#fff;color:var(--mute);padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600}.seg button.active{background:var(--navy);color:#fff}.avgl{font-size:12px;color:var(--mute)}
+.chart-card{padding:16px 18px}.chart-card h3{margin:0 0 10px;font-size:13px;color:var(--navy);font-weight:600}.chart-wrap{position:relative;height:180px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}thead th{color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase}
+.rpill{display:inline-block;min-width:30px;text-align:center;padding:2px 8px;border-radius:20px;font-weight:700;color:#fff;font-size:12px}
+.insights{margin-top:14px;padding:16px 20px}.insights h2{margin:0 0 8px;font-size:15px;font-family:inherit;color:var(--navy);font-weight:600}.insights ol{margin:0;padding-left:20px;font-size:14px;line-height:1.55}.insights li{margin-bottom:5px}
+.row2.charts{margin-top:14px}
+.ppill{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;font-weight:600;color:#14141a!important;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}.ppill::after{content:"";display:inline-block;width:20px;height:20px;margin-left:8px;vertical-align:-2px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7b8c' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E")}.info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#4338ca;color:#fff;font:700 14px Georgia,serif;margin-left:8px;vertical-align:3px}</style></head><body><div class="wrap">
+<h1 style="margin-bottom:2px">WHOOP — Recovery, Sleep &amp; Strain</h1><div class="sub" id="subtitle"></div>
+<!--__INSIGHTS__-->
+<div class="head" style="margin-top:22px"><h1>Today <small>vs. 30 day range</small></h1></div>
+<div class="row4" id="today" style="margin-top:14px"></div>
+<div class="row2">
+ <div class="card cons"><div class="chd" style="background:var(--gold);color:var(--navy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>SLEEP CONSISTENCY</div><div class="cbd" style="padding:6px 12px 10px"><svg id="cb" viewBox="0 0 560 230"></svg></div></div>
+ <div class="card cons"><div class="chd" style="background:var(--teal);color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>WAKE CONSISTENCY</div><div class="cbd" style="padding:6px 12px 10px"><svg id="cw" viewBox="0 0 560 230"></svg></div></div>
+</div>
+<div class="head" style="margin-top:38px"><h1 id="ptitle" class="ppill">Last six weeks</h1><select id="sel"><option value="thisweek">This week</option><option value="thismonth">This month</option><option value="thisyear">This year</option><option value="lastweek">Last week</option><option value="lastmonth">Last month</option><option value="7">Last seven days</option><option value="14">Last two weeks</option><option value="30">Last thirty days</option><option value="42" selected>Last six weeks</option><option value="lastquarter">Last quarter</option><option value="6m">Last six months</option><option value="365">This last year</option><option value="730">Last two years</option><option value="all">All time</option></select><span style="font-size:20px;color:var(--mute)" id="vs"></span></div>
+<div class="sub" id="prange"></div>
+<div class="row3" id="tiles"></div>
+<h2 id="ztitle">Recovery zones</h2><div class="sub" id="zrange"></div>
+<div class="row3" id="zones"></div>
+<div class="head" style="margin-top:44px"><h1>Trends</h1><div class="seg" id="rangeSeg"><button data-r="30">30d</button><button data-r="90" class="active">90d</button><button data-r="365">1y</button><button data-r="0">All</button></div><span class="avgl" id="avgLine"></span></div>
+<div class="row2 charts" style="margin-top:14px">
+ <div class="card chart-card"><h3>Recovery score</h3><div class="chart-wrap"><canvas id="cRec"></canvas></div></div>
+ <div class="card chart-card"><h3>HRV — RMSSD (ms)</h3><div class="chart-wrap"><canvas id="cHrv"></canvas></div></div>
+ <div class="card chart-card"><h3>Day strain</h3><div class="chart-wrap"><canvas id="cStrain"></canvas></div></div>
+ <div class="card chart-card"><h3>Sleep performance (%)</h3><div class="chart-wrap"><canvas id="cSleep"></canvas></div></div>
+</div>
+<div class="card" style="margin-top:16px;padding:16px 18px"><h3 style="margin:0 0 4px;font-size:13px;color:var(--navy)">Recent days</h3><div style="overflow-x:auto"><table id="tbl"><thead><tr><th>Date</th><th>Recovery</th><th>HRV</th><th>RHR</th><th>SpO₂</th><th>Strain</th><th>Sleep</th><th>Sleep&nbsp;%</th></tr></thead><tbody></tbody></table></div></div>
+<div class="foot" id="foot"></div>
+</div>
+<script>
+const DAYS=__DATA__, GENERATED="__GENERATED__";
+const MS=864e5, MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const iso=d=>d.toISOString().slice(0,10);
+const ord=n=>n+(n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th');
+const dl=(d,yr)=>ord(d.getUTCDate())+' '+MON[d.getUTCMonth()]+(yr?" '"+String(d.getUTCFullYear()).slice(2):'');
+const nums=a=>a.filter(v=>v!=null&&!isNaN(v));
+const avg=a=>{a=nums(a);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const sd=a=>{a=nums(a);if(a.length<2)return 0;const m=avg(a);return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)};
+const q=(a,p)=>{const s=nums(a).sort((x,y)=>x-y);if(!s.length)return null;const i=(s.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+const hm=m=>{m=Math.round(m);return m<60?m+'m':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')+'m'};
+const tmin=s=>{const [h,m]=s.split(':').map(Number);return h*60+m};
+const tfmt=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const bedm=s=>{const m=tmin(s);return m<12*60?m+1440:m};
+const byDate=Object.fromEntries(DAYS.map(d=>[d.date,d]));
+const last=DAYS[DAYS.length-1], lastD=pd(last.date);
+const range=(from,to)=>DAYS.filter(d=>d.date>=iso(from)&&d.date<=iso(to));
+const ICON={
+ rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4L12 21.8l8.8-8.8a5.2 5.2 0 0 0 0-7.4z"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'};
+/* ---------- Today vs 30-day range ---------- */
+(function(){
+ const todayStr=new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
+ const isToday=last.date===todayStr;
+ const prior=range(new Date(lastD-30*MS),new Date(lastD-MS));
+ const cards=[['RECOVERY','rec','var(--green);color:#fff',v=>Math.round(v)+'<small>%</small>','rec'],['HRV','hrv','var(--teal);color:#fff',v=>Math.round(v)+'<small> ms</small>','heart'],['SLEEP','perf','var(--gold);color:var(--navy)',v=>Math.round(v)+'<small>%</small>','moon'],['RHR','rhr','var(--coral);color:#fff',v=>Math.round(v)+'<small> bpm</small>','heart']];
+ const upd=new Date(GENERATED.replace(' ','T'));const updS=upd.getDate()+' '+MON[upd.getMonth()]+' '+String(upd.getHours()).padStart(2,'0')+':'+String(upd.getMinutes()).padStart(2,'0');
+ document.getElementById('today').innerHTML=cards.map(([name,k,col,f,ic])=>{
+  const vals=prior.map(d=>d[k]),lo=Math.min(...nums(vals)),hi=Math.max(...nums(vals)),a=q(vals,.25),b=q(vals,.75),v=last[k];
+  let body;
+  if(isToday&&v!=null){const pos=Math.max(0,Math.min(100,(v-lo)/(hi-lo||1)*100));
+   body=`<div class="big">${f(v)}</div><div class="rb"><i style="left:${(a-lo)/(hi-lo||1)*100}%;width:${(b-a)/(hi-lo||1)*100}%"></i><b style="left:${pos}%"></b></div><div class="rl"><span>${Math.round(lo)}</span><span>30-day range</span><span>${Math.round(hi)}</span></div>`}
+  else body=`<div class="wait">Waiting for today's data<small>Last updated ${updS}</small></div><div class="last">Most recent (${dl(lastD)}): ${v!=null?f(v).replace(/<[^>]+>/g,''):'–'}</div>`;
+  return `<div class="card"><div class="chd" style="background:${col}">${ICON[ic]}${name}</div><div class="cbd">${body}</div></div>`}).join('');
+})();
+/* ---------- Consistency (last 7 days) ---------- */
+function consistency(svgId,key,col,isBed){
+ const svg=document.getElementById(svgId),W=560,H=230,L=12,R=12,T=14,B=30,pw=W-L-R,ph=H-T-B;
+ const days=[];for(let i=6;i>=0;i--){const d=byDate[iso(new Date(lastD-i*MS))];days.push(d||null)}
+ const f=d=>d?(isBed?bedm(d.bed):tmin(d.wake)):null;
+ const base=range(new Date(lastD-29*MS),lastD).map(f);
+ const lo=q(base,.25),hi=q(base,.75);
+ const all=nums([...days.map(f),lo,hi]);let mn=Math.min(...all)-25,mx=Math.max(...all)+25;
+ const y=m=>T+ph-(m-mn)/(mx-mn)*ph,col2=col;
+ let s=`<defs><pattern id="h${svgId}" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="14" fill="#f0f0f2"/></pattern></defs>`;
+ s+=`<rect x="${L}" y="${y(hi)}" width="${pw}" height="${y(lo)-y(hi)}" fill="url(#h${svgId})"/>`;
+ days.forEach((d,i)=>{const x=L+pw*(i+.5)/7,v=f(d),dd=pd(iso(new Date(lastD-(6-i)*MS))),lab=WD[(isBed?new Date(dd-MS):dd).getUTCDay()];
+  s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ph}" stroke="#eee"/>`;
+  if(v!=null){const inb=v>=lo&&v<=hi,yy=y(v);
+   s+=`<line x1="${x-24}" x2="${x+24}" y1="${yy}" y2="${yy}" stroke="${inb?col2:'#9a9aa5'}" stroke-width="2"/><text x="${x}" y="${yy-8}" font-size="17" text-anchor="middle" fill="#14141a" style="paint-order:stroke;stroke:#fff;stroke-width:4px">${tfmt(v)}</text>`}
+  s+=`<text x="${x}" y="${H-8}" font-size="15" text-anchor="middle" fill="#5d5d68">${lab}</text>`});
+ svg.innerHTML=s;
+}
+consistency('cb','bed','#e0a32e',true);consistency('cw','wake','#2bb3a3',false);
+/* ---------- Period metrics ---------- */
+const M=[
+ ['Sleep consistency','cons',1,v=>Math.round(v)+'%'],['Sleep debt','debtMin',-1,hm],['Sleep efficiency','eff',1,v=>Math.round(v)+'%'],
+ ['Time awake','awakeMin',-1,hm],['Time asleep','asleepMin',1,hm],['REM sleep','remMin',1,hm],
+ ['Deep sleep','deepMin',1,hm],['Strength activity time','strMin',1,hm],['VO2 max','vo2',1,v=>v.toFixed(1)],
+ ['Strain','strain',1,v=>v.toFixed(1)],['Max HR','maxHR',1,v=>Math.round(v)+' bpm'],['HRV','hrv',1,v=>Math.round(v)+'ms'],
+ ['RHR','rhr',-1,v=>Math.round(v)+' bpm'],['Daily HR','avgHR',-1,v=>Math.round(v)+' bpm'],['Recovery','rec',1,v=>Math.round(v)+'%']];
+const MAXPTS=60;
+function bucket(rows){ if(rows.length<=MAXPTS) return rows.map(r=>[r]); const out=[],n=rows.length;
+ for(let i=0;i<MAXPTS;i++){const a=Math.floor(i*n/MAXPTS),b=Math.floor((i+1)*n/MAXPTS);out.push(rows.slice(a,Math.max(b,a+1)))} return out;}
+function series(k,rows){
+ const B=bucket(rows);
+ if(k==='greens'){let c=0;return B.map(g=>{g.forEach(d=>{if(d.rec!=null&&d.rec>=67)c++});return c})}
+ if(k==='reds'){let c=0;return B.map(g=>{g.forEach(d=>{if(d.rec!=null&&d.rec<34)c++});return c})}
+ return B.map(g=>avg(g.map(d=>d[k])));}
+function agg(k,rows){
+ if(k==='greens')return rows.filter(d=>d.rec!=null&&d.rec>=67).length;
+ if(k==='reds')return rows.filter(d=>d.rec!=null&&d.rec<34).length;
+ return avg(rows.map(d=>d[k]));}
+function spark(vals,flat){
+ const W=300,H=74,v=vals.map(x=>x==null?null:x),n=nums(v);if(n.length<2)return '';
+ const m=avg(n),s=sd(n);let mn=Math.min(...n),mx=Math.max(...n);if(mx===mn){mx+=1;mn-=1}
+ const pad=(mx-mn)*.12;mn-=pad;mx+=pad;const x=i=>i/(v.length-1)*W,y=a=>H-(a-mn)/(mx-mn)*H;
+ let pts=[];v.forEach((a,i)=>{if(a!=null)pts.push([x(i),y(a)])});
+ const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const area=line+` L${pts[pts.length-1][0].toFixed(1)} ${H} L${pts[0][0].toFixed(1)} ${H} Z`;
+ let out='';
+ if(flat){out=`<path d="${area}" fill="#ece9fb"/><path d="${line}" fill="none" stroke="#6a58d8" stroke-width="1" vector-effect="non-scaling-stroke"/>`}
+ else{const top=Math.max(0,y(m+s)),bot=Math.min(H,y(m-s));
+  out=`<rect x="0" y="${top}" width="${W}" height="${Math.max(2,bot-top)}" fill="#ece9fb"/><line x1="0" x2="${W}" y1="${y(m)}" y2="${y(m)}" stroke="#9d8be8" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path d="${line}" fill="none" stroke="#6a58d8" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${out}</svg>`;}
+const LBL={"thisweek": "This week", "thismonth": "This month", "thisyear": "This year", "lastweek": "Last week", "lastmonth": "Last month", "7": "Last seven days", "14": "Last two weeks", "30": "Last thirty days", "42": "Last six weeks", "lastquarter": "Last quarter", "6m": "Last six months", "365": "This last year", "730": "Last two years", "all": "All time"};
+const PREV={thisweek:'last week',lastweek:'the week before',thismonth:'last month',lastmonth:'the month before',thisyear:'last year',lastquarter:'the quarter before',7:'previous 7 days',14:'previous 2 weeks',30:'previous 30 days',42:'previous 6 weeks','6m':'previous 6 months',365:'previous year',730:'previous 2 years'};
+function period(key){
+ const Y=lastD.getUTCFullYear(),Mo=lastD.getUTCMonth(),D=lastD.getUTCDate(),U=(y,m,d)=>new Date(Date.UTC(y,m,d));
+ const dow=(lastD.getUTCDay()+6)%7, wkStart=new Date(lastD-dow*MS), span=(a,b)=>Math.round((b-a)/MS)+1;
+ let cf,ct,pf,pt;
+ const same=()=>{pt=new Date(+pf+(span(cf,ct)-1)*MS)};
+ if(key==='thisweek'){cf=wkStart;ct=lastD;pf=new Date(wkStart-7*MS);same()}
+ else if(key==='lastweek'){cf=new Date(wkStart-7*MS);ct=new Date(wkStart-MS);pf=new Date(cf-7*MS);pt=new Date(cf-MS)}
+ else if(key==='thismonth'){cf=U(Y,Mo,1);ct=lastD;pf=U(Y,Mo-1,1);same();const e=new Date(cf-MS);if(pt>e)pt=e}
+ else if(key==='lastmonth'){cf=U(Y,Mo-1,1);ct=new Date(U(Y,Mo,1)-MS);pf=U(Y,Mo-2,1);pt=new Date(cf-MS)}
+ else if(key==='thisyear'){cf=U(Y,0,1);ct=lastD;pf=U(Y-1,0,1);same()}
+ else if(key==='lastquarter'){const q0=Math.floor(Mo/3)*3;cf=U(Y,q0-3,1);ct=new Date(U(Y,q0,1)-MS);pf=U(Y,q0-6,1);pt=new Date(cf-MS)}
+ else if(key==='6m'){cf=U(Y,Mo-6,D+1);ct=lastD;pf=U(Y,Mo-12,D+1);pt=new Date(cf-MS)}
+ else if(key==='all'){cf=pd(DAYS[0].date);ct=lastD;pf=null;pt=null}
+ else{const n=+key;cf=new Date(lastD-(n-1)*MS);ct=lastD;pt=new Date(cf-MS);pf=new Date(pt-(n-1)*MS)}
+ return {cf,ct,pf,pt,label:LBL[key]};}
+function render(key){
+ const P=period(key),curFrom=P.cf,curTo=P.ct;
+ const cur=range(curFrom,curTo),prev=P.pf?range(P.pf,P.pt):[];
+ document.getElementById('ptitle').textContent=P.label;
+ document.getElementById('vs').innerHTML=P.pf?'vs. '+(PREV[key]||'previous period')+' <span class="info" title="Each tile compares the average over the selected period with the period just before it. Green is a change in the healthy direction, red the opposite.">i</span>':'';
+ document.getElementById('prange').textContent=P.pf?`${dl(curFrom,1)}-${dl(curTo,1)} vs. ${dl(P.pf,1)}-${dl(P.pt,1)}`:`${dl(curFrom,1)}-${dl(curTo,1)}`;
+ const t=M.map(([name,k,dir,f])=>{
+  const cv=agg(k,cur),pv=prev.length?agg(k,prev):null;let cls='n',arrow='→',txt=(prev.length&&cv!=null)?'0.0%':'–';
+  if(cv!=null&&pv!=null){const pct=pv===0?(cv===0?0:null):(cv-pv)/Math.abs(pv)*100;
+   if(pct==null){txt='new'}else{txt=Math.abs(pct).toFixed(1)+'%';if(Math.abs(pct)>=0.5){arrow=pct>0?'↑':'↓';cls=(pct>0)===(dir>0)?'g':'b'}}}
+  const flat=(k==='greens'||k==='reds');
+  return `<div class="tile"><div class="lbl">${name}</div>${spark(series(k,cur),flat)}<div class="r"><div class="v">${cv==null?'–':f(cv)}</div><span class="pill ${cls}">${arrow} ${txt}</span></div></div>`}).join('');
+ document.getElementById('tiles').innerHTML=t;
+ // zones
+ document.getElementById('ztitle').textContent='Recovery zones';
+ document.getElementById('zrange').textContent=`during ${P.label.toLowerCase()} · ${dl(curFrom,1)}-${dl(curTo,1)}`;
+ const scored=cur.filter(d=>d.rec!=null);
+ const Z=[['Red Zone','var(--red)','#fff',d=>d.rec<34,'#d6334b'],['Yellow Zone','var(--yellow)','#0f2742',d=>d.rec>=34&&d.rec<67,'#c98f12'],['Green Zone','var(--zg)','#fff',d=>d.rec>=67,'#2f9d6c']];
+ document.getElementById('zones').innerHTML=Z.map(([name,bg,fg,fn,mark])=>{
+  const rows=scored.filter(fn),pct=scored.length?(rows.length/scored.length*100).toFixed(1):'0.0';
+  const head=`<div class="chd" style="background:${bg};color:${fg}"><span>${name}</span><span>${rows.length} day${rows.length==1?'':'s'}${rows.length?` (${pct}%)`:''}</span></div>`;
+  if(!rows.length)return `<div class="card zone">${head}<div class="empty">No ${name.split(' ')[0].toLowerCase()} recoveries during this period</div></div>`;
+  const mk=(label,k,u,allRows)=>{const v=rows.map(d=>d[k]),a=avg(v),lo=q(v,.25),hi=q(v,.75);
+   const all=nums(scored.map(d=>d[k])),mn=Math.min(...all),mx=Math.max(...all),p=x=>(x-mn)/(mx-mn||1)*100;
+   return `<div class="t"><span>${label}</span><b>${Math.round(a)} ${u}</b></div><div class="zb"><i style="left:${p(lo)}%;width:${Math.max(2,p(hi)-p(lo))}%;background:${mark}33"></i><u style="left:${p(a)}%;background:${mark}"></u></div><div class="zl"><span>${Math.round(lo)} ${u}</span><span>${Math.round(hi)} ${u}</span></div>`};
+  return `<div class="card zone">${head}<div class="zr">${mk('Resting Heart Rate','rhr','bpm')}${mk('Heart Rate Variability','hrv','ms')}</div></div>`}).join('');
+ document.getElementById('foot').textContent=`Source: WHOOP data export + live WHOOP sync · ${DAYS.length} days loaded, latest ${dl(lastD,1)} · page built ${GENERATED}. Green ≥67%, yellow 34–66%, red <34% recovery. Zone bars show the middle 50% of days (25th–75th percentile). Sleep debt = sleep need attributed to recent debt (WHOOP). Sparkline shading = ±1 standard deviation around the period average.`;
+}
+document.getElementById('sel').onchange=e=>render(e.target.value);
+render('42');
+
+/* ---------- Trends (Chart.js) ---------- */
+(function(){
+ document.getElementById('subtitle').textContent=`${DAYS.length} days · ${DAYS[0].date} → ${last.date}`;
+ const recHex=s=>s==null?'#9aa7b4':s>=67?'#16a34a':s>=34?'#e0a32e':'#dc2626';
+ let rng=90,charts={};
+ const lab=d=>{const [y,m,da]=d.split('-');return new Date(y,m-1,da).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'2-digit'})};
+ function lineChart(id,labels,data,color,mm){ if(typeof Chart==='undefined')return; if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(document.getElementById(id),{type:'line',data:{labels,datasets:[{data,borderColor:color,backgroundColor:color+'22',borderWidth:2,tension:.3,pointRadius:labels.length>120?0:2,fill:true,spanGaps:true}]},
+   options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:Object.assign({grid:{color:'#eee'},ticks:{font:{size:10}}},mm||{})}}});}
+ const av=(rows,k)=>{const v=rows.map(r=>r[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:'—'};
+ function draw(){const rows=rng?DAYS.slice(-rng):DAYS,labels=rows.map(r=>lab(r.date));
+  lineChart('cRec',labels,rows.map(r=>r.rec),'#0f2742',{min:0,max:100});lineChart('cHrv',labels,rows.map(r=>r.hrv),'#2bb3a3');
+  lineChart('cStrain',labels,rows.map(r=>r.strain),'#e8765a',{min:0});lineChart('cSleep',labels,rows.map(r=>r.perf),'#e0a32e',{min:0,max:100});
+  document.getElementById('avgLine').textContent=`Avg over range — recovery ${av(rows,'rec')}% · HRV ${av(rows,'hrv')} ms · strain ${av(rows,'strain')} · sleep ${rows.some(r=>r.asleepMin!=null)?(av(rows,'asleepMin')/60).toFixed(1):'—'} h`;}
+ document.querySelector('#tbl tbody').innerHTML=DAYS.slice(-30).reverse().map(r=>`<tr><td>${lab(r.date)}</td><td><span class="rpill" style="background:${recHex(r.rec)}">${r.rec??'—'}</span></td><td>${r.hrv!=null?Math.round(r.hrv):'—'}</td><td>${r.rhr??'—'}</td><td>${r.spo2!=null?r.spo2.toFixed(1):'—'}</td><td>${r.strain!=null?r.strain.toFixed(1):'—'}</td><td>${r.asleepMin!=null?(r.asleepMin/60).toFixed(1)+' h':'—'}</td><td>${r.perf??'—'}</td></tr>`).join('');
+ document.getElementById('rangeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#rangeSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');rng=+b.dataset.r;draw()});
+ draw();
+})();
+</script></body></html>
