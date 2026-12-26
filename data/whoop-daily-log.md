@@ -5,7 +5,7 @@
 3. **Strength time.** You have 162 min in the last 7 days against your 180-min goal (4 of 3 sessions). That leaves you 18 min short; the 30-day pace is **87 min** per week, and the last session was **1 day** ago.
 4. **How the goals relate to recovery (last 90 days).** Recovery averages 59% when consistency meets goal (28 days) versus **65%** when it does not (49); 69% with debt under the ceiling (13) versus 62% above it (64). The morning after a strength day, recovery averages 59% (**21** days) versus **64%** after other days (**56**).
 5. **Focus for the next 7 days: strength time.** It is the goal furthest from target (30-day pace **48%** of goal); schedule 1 more strength sessions before the week ends (18 min needed). For context, recovery is **57%** today against a 30-day average of 62%.
-6. **Resting heart rate is trending up (worth watching).** The 7-day average is **47.0 bpm** versus **44.5 bpm** over the prior 60 days. That is the highest 7-day level in **79** days.
+6. **Resting heart rate is trending up (worth watching).** The 7-day average is **46.9 bpm** versus **44.5 bpm** over the prior 60 days. That is the highest 7-day level in **79** days.
 7. **HRV is trending down (worth watching).** The 7-day average is **23.4 ms** versus 25.9 ms over the prior 60 days. That is the lowest 7-day level in **321** days.
 <!-- INSIGHTS:END -->
 
