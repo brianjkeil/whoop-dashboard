@@ -1,10 +1,11 @@
 name: Daily WHOOP update
 on:
   schedule:
-    # Hourly tries, 12:05 to 10:05 AM Eastern (1:05 to 11:05 in daylight time). GitHub can start
-    # scheduled runs hours late, so the early ones are there to land in the morning. The gate step
-    # skips any run before 7 AM Eastern, or once today's WHOOP score is already saved.
-    - cron: '5 5-15 * * *'
+    # Two runs each morning. The second picks up mornings when the score wasn't ready at 7.
+    - cron: '7 7 * * *'
+      timezone: "America/New_York"
+    - cron: '47 8 * * *'
+      timezone: "America/New_York"
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -17,33 +18,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }   # newest commit, so a queued run never uses an old WHOOP token
-      - name: Skip if before 7 AM Eastern or today is already in (scheduled runs)
-        id: gate
-        run: |
-          H=$(TZ=America/New_York date +%-H); TODAY=$(TZ=America/New_York date +%F); GO=true
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "$H" -lt 7 ]; then GO=false; fi
-            if jq -e --arg d "$TODAY" 'any(.[]; .date == $d)' data/live-rows.json > /dev/null; then GO=false; fi
-          fi
-          echo "$TODAY hour $H: go=$GO"; echo "go=$GO" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
-        if: steps.gate.outputs.go == 'true'
         with: { node-version: 20 }
       - name: Pull WHOOP data
-        if: steps.gate.outputs.go == 'true'
         env:
           WHOOP_CLIENT_ID: ${{ secrets.WHOOP_CLIENT_ID }}
           WHOOP_CLIENT_SECRET: ${{ secrets.WHOOP_CLIENT_SECRET }}
           TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
         run: node data/Tools/sync_whoop.mjs
       - name: Build insights and pages
-        if: steps.gate.outputs.go == 'true'
         run: |
           python3 data/Tools/update_insights.py || echo "insights step failed; keeping previous block"
           node data/Tools/refresh_pages.mjs
           cp whoop-dashboard.html index.html
       - name: Save results (always saves the rotated WHOOP token)
-        if: always() && steps.gate.outputs.go == 'true'
+        if: always()
         run: |
           git config user.name "whoop-bot"; git config user.email "whoop-bot@users.noreply.github.com"
           git add -A
