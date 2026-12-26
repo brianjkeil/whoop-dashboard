@@ -1,11 +1,13 @@
 name: Daily WHOOP update
 on:
-  schedule:
-    # Two runs each morning. The second picks up mornings when the score wasn't ready at 7.
-    - cron: '7 7 * * *'
-      timezone: "America/New_York"
-    - cron: '47 8 * * *'
-      timezone: "America/New_York"
+  # GitHub's own timer is off because it started runs hours late. Two scheduled Claude tasks start
+  # this job instead, at 7:07 and 8:47 AM Eastern. To switch back, pause those tasks and
+  # uncomment these lines:
+  # schedule:
+  #   - cron: '7 7 * * *'
+  #     timezone: "America/New_York"
+  #   - cron: '47 8 * * *'
+  #     timezone: "America/New_York"
   workflow_dispatch: {}
 permissions:
   contents: write
