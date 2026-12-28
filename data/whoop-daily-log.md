@@ -1,12 +1,12 @@
 <!-- INSIGHTS:START -->
 ## Insights (through 2026-12-28; bold numbers changed since the previous day)
-1. **Sleep consistency.** The 30-day average is 83% against your 90% goal (slipping; prior 30 days 86%), and 9 of the last 30 nights met the goal; last night was **90%**.
-2. **Sleep debt.** It averages **39 min** against your 30-min ceiling (improving versus 65 min in the prior 30 days), with **6** of 30 nights under the ceiling; this morning started at **0 min**.
-3. **Strength time.** You have **190 min** in the last 7 days against your 180-min goal (**5** of 3 sessions). You have hit the weekly goal; the 30-day pace is **105 min** per week, and the last session was 1 day ago.
+1. **Sleep consistency.** The 7-day average is 89% against your 90% goal (improving; prior 7 days **79%**), and 3 of the last 7 nights met the goal; last night was **90%**.
+2. **Sleep debt.** It averages **37 min** against your 30-min ceiling (slipping versus **30 min** in the prior 7 days), with **2** of 7 nights under the ceiling; this morning started at **0 min**.
+3. **Strength time.** You have 190 min in the last 7 days against your 180-min goal (5 of 3 sessions). You have hit the weekly goal, and the last session was **1 day** ago.
 4. **How the goals relate to recovery (last 90 days).** Recovery averages **58%** when consistency meets goal (28 days) versus 64% when it does not (49); **66%** with debt under the ceiling (**15**) versus 61% above it (**62**). The morning after a strength day, recovery averages 58% (**23** days) versus 64% after other days (**54**).
-5. **Focus for the next 7 days: strength time.** It is the goal furthest from target (30-day pace **59%** of goal); schedule 1 more strength sessions before the week ends (0 min needed). For context, recovery is **44%** today against a 30-day average of 62%.
-6. **Resting heart rate is trending up (worth watching).** The 7-day average is **47.2 bpm** versus 44.6 bpm over the prior 60 days. That is the highest 7-day level in **252** days.
-7. **HRV is trending down (worth watching).** The 7-day average is 23.0 ms versus 25.8 ms over the prior 60 days. That is the lowest 7-day level in **334** days.
+5. **Focus for the next 7 days: sleep debt.** It is the goal furthest from target (last 7 days at **81%** of goal); protect the earlier bedtime on the next two nights to pay the debt down. For context, recovery is **44%** today against a 7-day average of 51%.
+6. **Resting heart rate is trending up (worth watching).** The 7-day average is **47.0 bpm** versus 44.6 bpm over the prior 60 days. That is the highest 7-day level in **81** days.
+7. **HRV is trending down (worth watching).** The 7-day average is **22.6 ms** versus 25.8 ms over the prior 60 days. That is the lowest 7-day level in **334** days.
 <!-- INSIGHTS:END -->
 
 | Date | Recovery % | HRV (ms) | RHR | SpO2 % | Day strain | Sleep (h) | Sleep % |

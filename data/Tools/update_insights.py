@@ -13,10 +13,13 @@ base=json.load(open(HERE+'/metrics-base-days.json')); sup=json.load(open(A+'metr
 d={x['date']:dict(x) for x in base}
 for k,v in sup.items(): d.setdefault(k,{'date':k}).update(v)
 lp=A+'live-rows.json'
+mins=lambda v: None if v is None else round(v/60000,1)
 if os.path.exists(lp):
     for r in json.load(open(lp)):
         o=d.setdefault(r['date'],{'date':r['date']})
-        for k,v in (('rec',r.get('rec')),('cons',r.get('consistency')),('debtMin',None if r.get('debt_ms') is None else round(r['debt_ms']/60000,1)),('strMin',r.get('strength_min')),('bed',r.get('bed')),('wake',r.get('wake'))):
+        for k,v in (('rec',r.get('rec')),('cons',r.get('consistency')),('debtMin',None if r.get('debt_ms') is None else round(r['debt_ms']/60000,1)),('strMin',r.get('strength_min')),('bed',r.get('bed')),('wake',r.get('wake')),
+            ('rhr',r.get('rhr')),('hrv',r.get('hrv_milli')),('eff',r.get('eff')),('deepMin',mins(r.get('sws_ms'))),('remMin',mins(r.get('rem_ms'))),('awakeMin',mins(r.get('awake_ms'))),
+            ('asleepMin',None if r.get('light_ms') is None else mins(r['light_ms']+r['sws_ms']+r['rem_ms']))):
             if v is not None: o[k]=v
 D=[d[k] for k in sorted(d) if not seed or k<=seed]; last=D[-1]; ld=last['date']; L=dt.date.fromisoformat(ld)
 # change tracking
@@ -41,27 +44,26 @@ def trend(a,b,lowgood=False,tol=1.0):
     dv=a-b
     if abs(dv)<tol: return 'flat'
     return 'improving' if (dv<0)==lowgood else 'slipping'
-c30,c60=win(30),win(30,30)
-cons30=avg([x.get('cons') for x in c30]); cons60=avg([x.get('cons') for x in c60])
-cn=[x for x in c30 if x.get('cons') is not None]; cmet=sum(1 for x in cn if x['cons']>=CT)
-dn=[x for x in c30 if x.get('debtMin') is not None]; dmet=sum(1 for x in dn if x['debtMin']<DT)
-debt30=avg([x.get('debtMin') for x in c30]); debt60=avg([x.get('debtMin') for x in c60])
-w7=win(7); s7=sum(x.get('strMin') or 0 for x in w7); n7=sum(1 for x in w7 if (x.get('strMin') or 0)>0)
-s30=sum(x.get('strMin') or 0 for x in c30)/30*7
+w7,p7=win(7),win(7,7)
+cons7=avg([x.get('cons') for x in w7]); consP=avg([x.get('cons') for x in p7])
+cn=[x for x in w7 if x.get('cons') is not None]; cmet=sum(1 for x in cn if x['cons']>=CT)
+dn=[x for x in w7 if x.get('debtMin') is not None]; dmet=sum(1 for x in dn if x['debtMin']<DT)
+debt7=avg([x.get('debtMin') for x in w7]); debtP=avg([x.get('debtMin') for x in p7])
+s7=sum(x.get('strMin') or 0 for x in w7); n7=sum(1 for x in w7 if (x.get('strMin') or 0)>0)
 lastS=[x['date'] for x in D if (x.get('strMin') or 0)>0]; since=(L-dt.date.fromisoformat(lastS[-1])).days if lastS else None
 # 1
-i1=(f"**Sleep consistency.** The 30-day average is {N('c_avg',f0(cons30)+'%')} against your {CT}% goal ({N('c_trend',trend(cons30,cons60))}; prior 30 days {N('c_prior',f0(cons60)+'%')}), "
+i1=(f"**Sleep consistency.** The 7-day average is {N('c_avg',f0(cons7)+'%')} against your {CT}% goal ({N('c_trend',trend(cons7,consP))}; prior 7 days {N('c_prior',f0(consP)+'%')}), "
     f"and {N('c_met',str(cmet))} of the last {len(cn)} nights met the goal"
     +(f"; last night was {N('c_last',str(last['cons'])+'%')}." if last.get('cons') is not None else "."))
 # 2
-i2=(f"**Sleep debt.** It averages {N('d_avg',f0(debt30)+' min')} against your {DT}-min ceiling ({N('d_trend',trend(debt30,debt60,True,3))} versus {N('d_prior',f0(debt60)+' min')} in the prior 30 days), "
+i2=(f"**Sleep debt.** It averages {N('d_avg',f0(debt7)+' min')} against your {DT}-min ceiling ({N('d_trend',trend(debt7,debtP,True,3))} versus {N('d_prior',f0(debtP)+' min')} in the prior 7 days), "
     f"with {N('d_met',str(dmet))} of {len(dn)} nights under the ceiling"
     +(f"; this morning started at {N('d_last',f0(last['debtMin'])+' min')}." if last.get('debtMin') is not None else "."))
 # 3
 gap=SW-s7
 i3=(f"**Strength time.** You have {N('s_7',f0(s7)+' min')} in the last 7 days against your {SW}-min goal ({N('s_n7',str(n7))} of {SS} sessions). "
     +(f"That leaves you {N('s_gap',f0(gap)+' min')} short" if gap>0 else "You have hit the weekly goal")
-    +f"; the 30-day pace is {N('s_30',f0(s30)+' min')} per week"+(f", and the last session was {N('s_since',str(since)+' day'+('s' if since!=1 else ''))} ago." if since is not None else "."))
+    +(f", and the last session was {N('s_since',str(since)+' day'+('s' if since!=1 else ''))} ago." if since is not None else "."))
 # 4
 r90=win(90); idx={x['date']:x for x in D}
 def cmp(pred,ok):
@@ -80,12 +82,12 @@ if da and db: parts.append(f"{N('r_da',f0(avg(da))+'%')} with debt under the cei
 i4="**How the goals relate to recovery (last 90 days).** "+("; ".join(parts)+"." if parts else "Not enough data yet.")
 if sa and sb: i4+=f" The morning after a strength day, recovery averages {N('r_sa',f0(avg(sa))+'%')} ({N('r_san',str(len(sa)))} days) versus {N('r_sb',f0(avg(sb))+'%')} after other days ({N('r_sbn',str(len(sb)))})."
 # 5
-sc={'sleep consistency':cons30/CT,'sleep debt':(DT/debt30 if debt30 else 9),'strength time':s30/SW}
-worst=min(sc,key=sc.get); rec30=avg([x.get('rec') for x in c30])
+sc={'sleep consistency':cons7/CT,'sleep debt':(DT/debt7 if debt7 else 9),'strength time':s7/SW}
+worst=min(sc,key=sc.get); rec7=avg([x.get('rec') for x in w7])
 act={'sleep consistency':f"hold bed and wake times within about 30 minutes of each other every night (last night: bed {last.get('bed','n/a')}, wake {last.get('wake','n/a')})",
      'sleep debt':"protect the earlier bedtime on the next two nights to pay the debt down",
      'strength time':f"schedule {max(1,SS-n7)} more strength session{'s' if SS-n7!=1 else ''} before the week ends ({f0(max(gap,0))} min needed)"}
-i5=f"**Focus for the next 7 days: {N('focus',worst)}.** It is the goal furthest from target (30-day pace {N('focus_pct',f0(sc[worst]*100)+'%')} of goal); {act[worst]}. For context, recovery is {N('rec_today',str(last['rec'])+'%')} today against a 30-day average of {N('rec_30',f0(rec30)+'%')}."
+i5=f"**Focus for the next 7 days: {N('focus',worst)}.** It is the goal furthest from target (last 7 days at {N('focus_pct',f0(sc[worst]*100)+'%')} of goal); {act[worst]}. For context, recovery is {N('rec_today',str(last['rec'])+'%')} today against a 7-day average of {N('rec_7',f0(rec7)+'%')}."
 # 6-7 emerging
 def tmin(s):
     if not s: return None

@@ -58,51 +58,51 @@ try{
   const pill=(ok,yes,no)=>`<span class="pl ${ok?'ok':'no'}">${ok?'✔ '+yes:'● '+no}</span>`;
   const CT=goals.sleep_consistency_min_pct, DT=goals.sleep_debt_max_min, SW=goals.strength_weekly_min, SS=goals.strength_weekly_sessions;
   // consistency
-  const s30=slots(30), s30p=slots(30,t0-dayMs);
-  const cAvg=mean(s30.map(x=>x.d&&x.d.cons)), cPrev=mean(s30p.map(x=>x.d&&x.d.cons)), cMet=s30.filter(x=>x.d&&x.d.cons!=null&&x.d.cons>=CT).length, cN=s30.filter(x=>x.d&&x.d.cons!=null).length, cLast=byD.get(L)&&byD.get(L).cons;
+  const w7=slots(7), w7p=slots(7,t0-dayMs); // every card covers the last 7 days
+  const cAvg=mean(w7.map(x=>x.d&&x.d.cons)), cPrev=mean(w7p.map(x=>x.d&&x.d.cons)), cMet=w7.filter(x=>x.d&&x.d.cons!=null&&x.d.cons>=CT).length, cN=w7.filter(x=>x.d&&x.d.cons!=null).length, cLast=byD.get(L)&&byD.get(L).cons;
   // debt
-  const dAvg=mean(s30.map(x=>x.d&&x.d.debtMin)), dPrev=mean(s30p.map(x=>x.d&&x.d.debtMin)), dMet=s30.filter(x=>x.d&&x.d.debtMin!=null&&x.d.debtMin<DT).length, dN=s30.filter(x=>x.d&&x.d.debtMin!=null).length, dLast=byD.get(L)&&byD.get(L).debtMin;
-  const dMax=Math.max(DT*3,...s30.map(x=>x.d&&x.d.debtMin||0));
+  const dAvg=mean(w7.map(x=>x.d&&x.d.debtMin)), dPrev=mean(w7p.map(x=>x.d&&x.d.debtMin)), dMet=w7.filter(x=>x.d&&x.d.debtMin!=null&&x.d.debtMin<DT).length, dN=w7.filter(x=>x.d&&x.d.debtMin!=null).length, dLast=byD.get(L)&&byD.get(L).debtMin;
+  const dMax=Math.max(DT*3,...w7.map(x=>x.d&&x.d.debtMin||0));
   // strength
-  const w7=slots(7), w7p=slots(7,t0-dayMs), sum=a=>a.reduce((s,x)=>s+((x.d&&x.d.strMin)||0),0);
-  const sNow=sum(w7), sPrev=sum(w7p), sSess=w7.filter(x=>x.d&&x.d.strMin>0).length; const s14=slots(14);
+  const sum=a=>a.reduce((s,x)=>s+((x.d&&x.d.strMin)||0),0);
+  const sNow=sum(w7), sPrev=sum(w7p), sSess=w7.filter(x=>x.d&&x.d.strMin>0).length;
   let lastS=null;for(let i=0;i<400;i++){const x=byD.get(isoD(t0-i*dayMs));if(x&&x.strMin>0){lastS=i;break}}
-  const sPct=Math.min(100,sNow/SW*100), sMax=Math.max(60,...s14.map(x=>x.d&&x.d.strMin||0));
+  const sPct=Math.min(100,sNow/SW*100), sMax=Math.max(60,...w7.map(x=>x.d&&x.d.strMin||0));
   const card3=(color,icon,title,status,big,sub,viz,dl,foot)=>`<div class="gc"><div class="gh" style="background:${color}">${icon}${title}${status}</div><div class="gb"><div class="gbig">${big}</div><div class="gsub">${sub}</div>${viz}<div class="gft">${foot}</div>${dl}</div></div>`;
   const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const c1=card3('var(--gold);color:var(--navy)',ico('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),'SLEEP CONSISTENCY',pill(cAvg>=CT,'On goal','Below goal'),
-    `${Math.round(cAvg)}<small>% · 30-day avg</small>`,`Goal: ${CT}% or higher`,bars(s30,'cons',100,40,v=>v>=CT,'%',CT),delta(cAvg,cPrev,false,' pts',1),
+    `${Math.round(cAvg)}<small>% · 7-day avg</small>`,`Goal: ${CT}% or higher`,bars(w7,'cons',100,40,v=>v>=CT,'%',CT),delta(cAvg,cPrev,false,' pts',1),
     `${cMet} of ${cN} nights met goal${cLast!=null?` · last night ${cLast}%`:''}`);
   const c2=card3('var(--coral);color:#fff',ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),'SLEEP DEBT',pill(dAvg<DT,'On goal','Above goal'),
-    `${Math.round(dAvg)}<small> min · 30-day avg</small>`,`Goal: under ${DT} min`,bars(s30,'debtMin',dMax,0,v=>v<DT,' min',DT),delta(dAvg,dPrev,true,' min',1),
+    `${Math.round(dAvg)}<small> min · 7-day avg</small>`,`Goal: under ${DT} min`,bars(w7,'debtMin',dMax,0,v=>v<DT,' min',DT),delta(dAvg,dPrev,true,' min',1),
     `${dMet} of ${dN} nights under goal${dLast!=null?` · this morning ${Math.round(dLast)} min`:''}`);
   const c3=card3('var(--navy);color:#fff',ico('<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>'),'STRENGTH TIME',pill(sNow>=SW,'Goal met','Below goal'),
     `${Math.round(sNow)}<small> of ${SW} min · last 7 days</small>`,`Goal: ${SW} min and ${SS} sessions a week`,
-    `<div class="pbar" title="${Math.round(sNow)} of ${SW} min"><i style="width:${sPct.toFixed(0)}%"></i></div>`+bars(s14,'strMin',sMax,0,v=>v>0,' min',0.01),delta(sNow,sPrev,false,' min',0),
+    `<div class="pbar" title="${Math.round(sNow)} of ${SW} min"><i style="width:${sPct.toFixed(0)}%"></i></div>`+bars(w7,'strMin',sMax,0,v=>v>0,' min',0.01),delta(sNow,sPrev,false,' min',0),
     `${sSess} of ${SS} sessions${sNow<SW?` · ${Math.round(SW-sNow)} min to go`:''}${lastS!=null?` · last session ${lastS===0?'today':lastS+' day'+(lastS===1?'':'s')+' ago'}`:''}`);
   // ---- emerging (larger card) ----
   let stt={};try{stt=JSON.parse(fs.readFileSync(path.join(snapDir,'..','insights-state.json'),'utf8')).cur||{}}catch{}
   const FIELD={hrv:'hrv',rhr:'rhr',rec:'rec',deepMin:'deepMin',remMin:'remMin',awakeMin:'awakeMin',eff:'eff',asleepMin:'asleepMin',bedmin:'bedmin',strain:'strain'};
   const val=(d,k)=>{if(!d)return null;if(k==='bedmin'){if(!d.bed)return null;const [h,m]=d.bed.split(':').map(Number);const v=h*60+m;return v<720?v+1440:v}if(k==='strain'&&d.date===L)return null;return d[k]??null};
-  const line=(key)=>{const W=420,H=96,pad=6;const pts=slots(30).map(x=>({date:x.date,v:val(x.d,key)}));const vs=pts.map(p=>p.v).filter(v=>v!=null);if(vs.length<5)return'';
+  const line=(key)=>{const W=420,H=96,pad=6;const pts=slots(7).map(x=>({date:x.date,v:val(x.d,key)}));const vs=pts.map(p=>p.v).filter(v=>v!=null);if(vs.length<5)return'';
     const base=mean(slots(60,t0-7*dayMs).map(x=>val(x.d,key)));const all2=base!=null?vs.concat([base]):vs;let lo=Math.min(...all2),hi=Math.max(...all2);const padv=(hi-lo)*.12||1;lo-=padv;hi+=padv;
-    const X=i=>pad+i*(W-2*pad)/29,Y=v=>H-pad-(v-lo)/(hi-lo)*(H-2*pad);const seg=(from,to)=>pts.slice(from,to).map((p,i)=>p.v==null?null:`${X(from+i).toFixed(1)},${Y(p.v).toFixed(1)}`).filter(Boolean).join(' ');
+    const X=i=>pad+i*(W-2*pad)/6,Y=v=>H-pad-(v-lo)/(hi-lo)*(H-2*pad);const seg=(from,to)=>pts.slice(from,to).map((p,i)=>p.v==null?null:`${X(from+i).toFixed(1)},${Y(p.v).toFixed(1)}`).filter(Boolean).join(' ');
     const fmtv=v=>key==='bedmin'?(()=>{const m=((v%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0')})():(Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10);
-    let s=`<svg class="trend" viewBox="0 0 ${W} ${H+14}" role="img"><polyline points="${seg(0,30)}" fill="none" stroke="#b8c4d0" stroke-width="1.6"/>`;
+    let s=`<svg class="trend" viewBox="0 0 ${W} ${H+14}" role="img">`;
     if(base!=null){const by=Y(base).toFixed(1);s+=`<line x1="${pad}" x2="${W-pad}" y1="${by}" y2="${by}" stroke="#0f2742" stroke-width="1.2" stroke-dasharray="4 3"/>`}
-    s+=`<polyline points="${seg(23,30)}" fill="none" stroke="#2bb3a3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-    pts.forEach((p,i)=>{if(p.v!=null&&i>=23)s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.4" fill="#2bb3a3" stroke="#fff" stroke-width="1.5"><title>${fmtD(p.date)}: ${fmtv(p.v)}</title></circle>`});
-    return s+`<text x="${pad}" y="${H+11}" class="sx">${fmtD(pts[0].date)}</text><text x="${W-pad}" y="${H+11}" text-anchor="end" class="sx">${fmtD(pts[29].date)}</text></svg><div class="tcap">Dashed line = 60-day baseline${base!=null?' ('+fmtv(base)+(key==='bedmin'?'':'')+')':''} · teal = last 7 days. Hover a dot for the value.</div>`};
+    s+=`<polyline points="${seg(0,7)}" fill="none" stroke="#2bb3a3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    pts.forEach((p,i)=>{if(p.v!=null)s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.4" fill="#2bb3a3" stroke="#fff" stroke-width="1.5"><title>${fmtD(p.date)}: ${fmtv(p.v)}</title></circle>`});
+    return s+`<text x="${pad}" y="${H+11}" class="sx">${fmtD(pts[0].date)}</text><text x="${W-pad}" y="${H+11}" text-anchor="end" class="sx">${fmtD(pts[6].date)}</text></svg><div class="tcap">Dashed line = 60-day baseline${base!=null?' ('+fmtv(base)+(key==='bedmin'?'':'')+')':''} · teal = last 7 days. Hover a dot for the value.</div>`};
   const emRows=raw.slice(5,7).map((r,i)=>{const good=/good sign/.test(r),watch=/worth watching/.test(r);const up=/trending up|drifting later/.test(r);
     return `<div class="er"><div class="et"><span class="ar ${good?'g':watch?'w':''}">${up?'▲':'▼'}</span><div>${md(r)}</div></div>${stt['e'+i+'_key']?line(FIELD[stt['e'+i+'_key']]||stt['e'+i+'_key']):''}</div>`}).join('');
   const emCard=`<div class="gc big2"><div class="gh" style="background:var(--teal);color:#fff">${ico('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>')}EMERGING TRENDS<span class="pl ok">Last 7 days vs prior 60</span></div><div class="gb">${emRows||'<div class="gsub">Not enough data yet.</div>'}</div></div>`;
   // ---- focus (larger card) ----
-  const paces=[['Sleep consistency',cAvg/CT],['Sleep debt',dAvg>0?DT/dAvg:1],['Strength time',(sum(slots(30))/30*7)/SW]];
+  const paces=[['Sleep consistency',cAvg/CT],['Sleep debt',dAvg>0?DT/dAvg:1],['Strength time',sNow/SW]];
   const worstN=paces.reduce((a,b)=>b[1]<a[1]?b:a)[0];
-  const pbars=paces.map(([n,v])=>{const pc=Math.max(0,Math.min(1,v))*100,w=n===worstN;return `<div class="pr${w?' wk':''}"><div class="pn"><span>${n}${w?' <b>· focus</b>':''}</span><span>${Math.round(v*100)}% of goal</span></div><div class="pt" title="${n}: ${Math.round(v*100)}% of goal (30-day pace)"><i style="width:${pc.toFixed(0)}%;background:${w?'#e8765a':'#2bb3a3'}"></i></div></div>`}).join('');
+  const pbars=paces.map(([n,v])=>{const pc=Math.max(0,Math.min(1,v))*100,w=n===worstN;return `<div class="pr${w?' wk':''}"><div class="pn"><span>${n}${w?' <b>· focus</b>':''}</span><span>${Math.round(v*100)}% of goal</span></div><div class="pt" title="${n}: ${Math.round(v*100)}% of goal (last 7 days)"><i style="width:${pc.toFixed(0)}%;background:${w?'#e8765a':'#2bb3a3'}"></i></div></div>`}).join('');
   const sGap=Math.max(0,SW-sNow),sNeed=Math.max(0,SS-sSess);
   const plan=sGap>0?`<div class="plan"><b>To hit the strength goal this week:</b> ${Math.round(sGap)} more minutes${sNeed>0?` (${sNeed===1?'one session of about '+Math.round(sGap)+' min':'about '+Math.round(sGap/sNeed)+' min across '+sNeed+' sessions'})`:''}.</div>`:'<div class="plan"><b>Strength goal met this week.</b> Keep the schedule going.</div>';
-  const fCard=`<div class="gc big2"><div class="gh" style="background:var(--navy);color:#fff">${ico('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>')}FOCUS · NEXT 7 DAYS<span class="pl no">${worstN}</span></div><div class="gb">${raw[4]?`<div class="ftxt">${md(raw[4])}</div>`:''}<div class="gsub" style="margin-top:12px">30-day pace against each goal</div>${pbars}${plan}</div></div>`;
+  const fCard=`<div class="gc big2"><div class="gh" style="background:var(--navy);color:#fff">${ico('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>')}FOCUS · NEXT 7 DAYS<span class="pl no">${worstN}</span></div><div class="gb">${raw[4]?`<div class="ftxt">${md(raw[4])}</div>`:''}<div class="gsub" style="margin-top:12px">Last 7 days against each goal</div>${pbars}${plan}</div></div>`;
   const css=`<style>.sc{margin-top:14px}.sc .gh3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}.sc h2{margin:0;font-size:15px;font-family:inherit;color:var(--navy);font-weight:600}
   .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.gc{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
   .gh{display:flex;align-items:center;gap:8px;padding:9px 14px;font-weight:700;font-size:12px;letter-spacing:.04em}.gh svg{width:18px;height:18px}.gh .pl{margin-left:auto}
