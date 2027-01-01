@@ -2,7 +2,7 @@
 ## Insights (through 2026-12-31; bold numbers changed since the previous day)
 1. **Sleep consistency.** The 7-day average is **89%** against your 90% goal (slipping; prior 7 days **92%**), and **4** of the last 7 nights met the goal; last night was **97%**.
 2. **Sleep debt.** It averages **33 min** against your 30-min ceiling (**improving** versus **37 min** in the prior 7 days), with 2 of 7 nights under the ceiling; this morning started at **44 min**.
-3. **Strength time.** You have **191 min** in the last 7 days against your 180-min goal (5 of 3 sessions). You have hit the weekly goal, and the last session was 1 day ago.
+3. **Strength time.** You have **238 min** in the last 7 days against your 180-min goal (**6** of 3 sessions). You have hit the weekly goal, and the last session was **0 days** ago.
 4. **How the goals relate to recovery (last 90 days).** Recovery averages **59%** when consistency meets goal (28 days) versus 64% when it does not (49); **67%** with debt under the ceiling (**12**) versus **62%** above it (**65**). The morning after a strength day, recovery averages **61%** (24 days) versus 63% after other days (53).
 5. **Focus for the next 7 days: sleep debt.** It is the goal furthest from target (last 7 days at **91%** of goal); protect the earlier bedtime on the next two nights to pay the debt down. For context, recovery is **93%** today against a 7-day average of **61%**.
 6. **Resting heart rate is trending up (worth watching).** The 7-day average is 47.0 bpm versus 44.7 bpm over the prior 60 days. That is the highest 7-day level in **84** days.
