@@ -214,7 +214,7 @@ render('7');
  const lab=d=>{const [y,m,da]=d.split('-');return new Date(y,m-1,da).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'2-digit'})};
  function lineChart(id,labels,data,color,mm){ if(typeof Chart==='undefined')return; if(charts[id])charts[id].destroy();
   charts[id]=new Chart(document.getElementById(id),{type:'line',data:{labels,datasets:[{data,borderColor:color,backgroundColor:color+'22',borderWidth:2,tension:.3,pointRadius:labels.length>120?0:2,fill:true,spanGaps:true}]},
-   options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:Object.assign({grid:{color:'#eee'},ticks:{font:{size:10}}},mm||{})}}});}
+   options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{intersect:false}},scales:{x:{grid:{display:false},ticks:{maxTicksLimit:7,font:{size:10}}},y:Object.assign({grid:{color:'#eee'},ticks:{font:{size:10}}},mm||{})}}});}
  const av=(rows,k)=>{const v=rows.map(r=>r[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:'—'};
  function draw(){const rows=rng?DAYS.slice(-rng):DAYS,labels=rows.map(r=>lab(r.date));
   lineChart('cRec',labels,rows.map(r=>r.rec),'#0f2742',{min:0,max:100});lineChart('cHrv',labels,rows.map(r=>r.hrv),'#2bb3a3');
